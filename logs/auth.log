@@ -1,0 +1,14 @@
+2026-03-12 09:20:16 | REGISTER success | user=kishore | ip=127.0.0.1
+2026-03-12 09:20:34 | LOGIN_SUCCESS | user=kishore | ip=127.0.0.1
+2026-03-12 09:21:52 | LOGIN_SUCCESS | user=kishore | ip=127.0.0.1
+2026-03-12 09:23:35 | REGISTER success | user=test | ip=127.0.0.1
+2026-03-12 09:23:54 | LOGIN_SUCCESS | user=test | ip=127.0.0.1
+2026-03-12 09:30:10 | LOGIN_SUCCESS | user=test | ip=127.0.0.1
+2026-03-12 09:30:33 | LOGIN_SUCCESS | user=kishore | ip=127.0.0.1
+2026-03-12 09:33:49 | LOGIN_SUCCESS | user=test | ip=127.0.0.1
+2026-03-12 09:34:05 | LOGIN_SUCCESS | user=kishore | ip=127.0.0.1
+2026-03-12 09:41:13 | LOGIN_SUCCESS | user=test | ip=127.0.0.1
+2026-03-12 09:41:32 | LOGIN_SUCCESS | user=kishore | ip=127.0.0.1
+2026-03-12 09:50:26 | LOGIN_SUCCESS | user=kishore | ip=127.0.0.1
+2026-03-12 09:50:27 | LOGIN_SUCCESS | user=test | ip=127.0.0.1
+2026-03-12 09:58:57 | LOGIN_SUCCESS | user=test | ip=127.0.0.1

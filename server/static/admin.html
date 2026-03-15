@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Chat | Neural Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #050508;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-hover: rgba(255, 255, 255, 0.08);
+            --primary: #00ffa3;
+            --secondary: #ff0055;
+            --text-main: #e0e0e6;
+            --text-dim: #8a8a98;
+            --border: rgba(255, 255, 255, 0.1);
+            --accent-glow: rgba(0, 255, 163, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(0, 255, 163, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 85, 0.05) 0%, transparent 40%);
+        }
+
+        /* ── Login Overlay ── */
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-card {
+            background: rgba(15, 15, 25, 0.8);
+            border: 1px solid var(--border);
+            padding: 3rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-card input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 12px;
+            color: white;
+            margin: 1.5rem 0;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* ── Layout ── */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            opacity: 0;
+            /* Hidden until auth */
+            transition: opacity 0.5s;
+        }
+
+        /* ── Sidebar ── */
+        aside {
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--primary);
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            color: var(--text-dim);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--surface);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            border: 1px solid var(--border);
+        }
+
+        /* ── Main Content ── */
+        main {
+            padding: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 3rem;
+        }
+
+        .header-title h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #fff, #8a8a98);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            background: var(--accent-glow);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ── Tables & Cards ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 20px;
+        }
+
+        .section-card {
+            background: rgba(15, 15, 20, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 2rem;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.admin {
+            background: rgba(0, 255, 163, 0.1);
+            color: var(--primary);
+        }
+
+        .badge.banned {
+            background: rgba(255, 0, 85, 0.1);
+            color: var(--secondary);
+        }
+
+        .action-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .action-btn.danger:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        /* ── Modal ── */
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal {
+            background: #111;
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            border-radius: 20px;
+            width: 500px;
+        }
+
+        .modal pre {
+            background: black;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            color: var(--primary);
+            font-family: 'JetBrains Mono';
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <i data-lucide="lock" style="color: var(--primary); width: 48px; height: 48px;"></i>
+            <h2 style="margin-top: 1rem;">Admin Authorization</h2>
+            <input type="password" id="admin-key-input" placeholder="Enter System Admin Key">
+            <button class="btn-primary" onclick="verifyAuth()">Unlock Intelligence</button>
+            <p id="error-msg" style="color: var(--secondary); margin-top: 1rem; display: none;">Invalid Key Access
+                Denied</p>
+        </div>
+    </div>
+
+    <div class="dashboard" id="main-ui">
+        <aside>
+            <div class="logo"><i data-lucide="shield-check"></i> NEURAL ADMIN</div>
+            <nav>
+                <a class="nav-item active"><i data-lucide="layout-dashboard"></i> Home</a>
+                <a class="nav-item"><i data-lucide="users"></i> Users</a>
+                <a class="nav-item"><i data-lucide="message-square"></i> Messages</a>
+                <a class="nav-item"><i data-lucide="activity"></i> Alerts</a>
+            </nav>
+            <div style="margin-top: auto;">
+                <div class="nav-item" style="color: var(--secondary);" onclick="logout()">
+                    <i data-lucide="log-out"></i> System Exit
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <header>
+                <div class="header-title">
+                    <h1>Neural Control Center</h1>
+                    <p>Active auditing session authenticated.</p>
+                </div>
+                <div class="status-badge"><span class="status-dot"></span> ENCRYPTED LINK OK</div>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div style="color: var(--text-dim);">Users</div>
+                    <div class="stat-value" id="count-users">--</div>
+                </div>
+                <div class="stat-card">
+                    <div style="color: var(--text-dim);">Messages</div>
+                    <div class="stat-value" id="count-messages">--</div>
+                </div>
+                <div class="stat-card">
+                    <div style="color: var(--secondary);">Security Alerts</div>
+                    <div class="stat-value" id="count-alerts">--</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-header">
+                    <h2>Live User Table</h2><button class="action-btn" onclick="fetchData()">Sync All</button>
+                </div>
+                <div class="table-container">
+                    <table id="user-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-header">
+                    <h2>Message Audit Log</h2>
+                </div>
+                <div class="table-container">
+                    <table id="msg-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Sender</th>
+                                <th>Receiver</th>
+                                <th>Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-overlay" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2 id="modal-title">Message Inspection</h2>
+            <div id="modal-body" style="margin-top: 1rem;"></div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="action-btn danger" onclick="confirmDelete()">Retract Message</button>
+                <button class="action-btn" style="margin-left: auto;" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let current_msg_id = null;
+
+        async function verifyAuth() {
+            const key = document.getElementById("admin-key-input").value;
+            const res = await fetch("/admin/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: key })
+            });
+
+            if (res.ok) {
+                document.getElementById("login-overlay").style.display = "none";
+                document.getElementById("main-ui").style.opacity = "1";
+                fetchData();
+            } else {
+                document.getElementById("error-msg").style.display = "block";
+            }
+        }
+
+        // Check auth status on load
+        async function checkAuth() {
+            const res = await fetch("/admin/auth_check");
+            if (res.ok) {
+                document.getElementById("login-overlay").style.display = "none";
+                document.getElementById("main-ui").style.opacity = "1";
+                fetchData();
+            }
+        }
+        checkAuth();
+
+        async function fetchData() {
+            fetchUsers();
+            fetchMessages();
+            fetchEvents();
+        }
+
+        async function fetchUsers() {
+            try {
+                const res = await fetch(`/admin/users`);
+                if (res.status === 403) return logout();
+                const users = await res.json();
+                const tbody = document.querySelector("#user-table tbody");
+                tbody.innerHTML = "";
+                users.forEach(u => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><b>${u.username}</b></td>
+                        <td><span class="badge ${u.role}">${u.role.toUpperCase()}</span></td>
+                        <td><span class="badge ${u.banned ? 'banned' : 'active'}">${u.banned ? 'BANNED' : 'ACTIVE'}</span></td>
+                        <td>${u.last_login ? new Date(u.last_login * 1000).toLocaleString() : 'Never'}</td>
+                        <td><button class="action-btn" onclick="toggleBan('${u.username}', ${u.banned})">${u.banned ? 'Unban' : 'Ban'}</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById("count-users").textContent = users.length;
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchMessages() {
+            const res = await fetch(`/admin/messages`);
+            if (!res.ok) return;
+            const msgs = await res.json();
+            const tbody = document.querySelector("#msg-table tbody");
+            tbody.innerHTML = "";
+            msgs.forEach(m => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>#${m.id}</td>
+                    <td>${m.sender}</td>
+                    <td>${m.receiver}</td>
+                    <td>${new Date(m.timestamp * 1000).toLocaleTimeString()}</td>
+                    <td><button class="action-btn" onclick="inspectMessage(${m.id})">Inspect</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById("count-messages").textContent = msgs.length;
+        }
+
+        async function inspectMessage(id) {
+            current_msg_id = id;
+            const res = await fetch(`/admin/message/${id}`);
+            const data = await res.json();
+            document.getElementById("modal-body").innerHTML = `
+                <p><b>Sender:</b> ${data.sender}</p>
+                <p><b>Receiver:</b> ${data.receiver}</p>
+                <p><b>Integrity Hash:</b> <small style="color: #666">${data.hash}</small></p>
+                <pre>${data.content}</pre>
+            `;
+            document.getElementById("modal-overlay").style.display = "flex";
+        }
+
+        async function confirmDelete() {
+            if (!confirm("Confirm message retraction? This is permanent.")) return;
+            await fetch(`/admin/message/${current_msg_id}`, { method: 'DELETE' });
+            closeModal();
+            fetchMessages();
+        }
+
+        async function toggleBan(u, b) {
+            await fetch(`/admin/${b ? 'unban' : 'ban'}/${u}`, { method: 'POST' });
+            fetchData();
+        }
+
+        async function fetchEvents() {
+            const res = await fetch(`/admin/security_events`);
+            if (!res.ok) return;
+            const ev = await res.json();
+            document.getElementById("count-alerts").textContent = ev.filter(x => x.event.includes("ALERT")).length;
+        }
+
+        function closeModal() { document.getElementById("modal-overlay").style.display = "none"; }
+        async function logout() {
+            await fetch("/admin/logout", { method: "POST" });
+            location.reload();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+2026-03-12 09:44:09 | SQL_INJECTION_ATTEMPT — field=message | user=kishore | ip=127.0.0.1
+2026-03-12 09:52:16 | UNAUTHORIZED_ACCESS — resource=admin_endpoint | user=admin_panel | ip=127.0.0.1
+2026-03-12 09:54:26 | UNAUTHORIZED_ACCESS — resource=admin_endpoint | user=admin_panel | ip=127.0.0.1
+2026-03-12 09:54:43 | UNAUTHORIZED_ACCESS — resource=admin_endpoint | user=admin_panel | ip=127.0.0.1
+2026-03-12 09:54:44 | UNAUTHORIZED_ACCESS — resource=admin_endpoint | user=admin_panel | ip=127.0.0.1
+2026-03-12 09:54:44 | UNAUTHORIZED_ACCESS — resource=admin_endpoint | user=admin_panel | ip=127.0.0.1
+2026-03-12 09:54:44 | UNAUTHORIZED_ACCESS — resource=admin_endpoint | user=admin_panel | ip=127.0.0.1
+2026-03-12 09:56:14 | UNAUTHORIZED_ACCESS — resource=admin_endpoint | user=admin_panel | ip=127.0.0.1
+2026-03-12 09:59:12 | SQL_INJECTION_ATTEMPT — field=message | user=test | ip=127.0.0.1
+2026-03-12 09:59:19 | SQL_INJECTION_ATTEMPT — field=message | user=test | ip=127.0.0.1
+2026-03-12 09:59:36 | SQL_INJECTION_ATTEMPT — field=message | user=test | ip=127.0.0.1

@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  chat-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    ports:
+      - "5000:5000"
+      - "6789:6789"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-change_me_in_production}
+      - ADMIN_KEY=${ADMIN_KEY:-admin_secret_change_me}
+      - TOKEN_SECRET=${TOKEN_SECRET:-token_secret_change_me}
+      - CHAT_DB=/data/chat.db
+    volumes:
+      - chat-data:/data
+      - chat-logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  chat-client:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.client
+    depends_on:
+      - chat-server
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+    network_mode: host   # access host X11 for GUI
+
+volumes:
+  chat-data:
+  chat-logs:
